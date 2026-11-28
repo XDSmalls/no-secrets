@@ -1,11 +1,14 @@
-Map photos — real photos of the actual restaurants, reused under their
-Creative Commons licenses (attribution required):
+Map photos: credits for every photo shown in the map popups live in map.html
+(the PHOTO_CREDITS list), and appear on the page under the "Photo credits" button
+at the bottom-left of the map.
 
-da-michele.jpg          : "Pizzeria Da Michele, Napoli" by Husky — CC BY 4.0 (Wikimedia Commons)
-da-michele-pizza.jpg    : "La vera pizza Napolitana" by Leandro's World Tour — CC BY 2.0 (Flickr)
-la-renella-pizza.jpg    : "La Renella Pizza" by daryl_mitchell — CC BY-SA 2.0 (Flickr)
-la-renella-oven.jpg     : "Pizza Oven 3" by daryl_mitchell — CC BY-SA 2.0 (Flickr)
-da-fortunata-pasta.jpg  : "Pasta - Osteria da Fortunata - Roma" by juanfratic — CC BY-NC-SA 2.0 (Flickr, non-commercial use)
-da-fortunata-strozza.jpg: "Strozzapreti freschi fatti al momento alla carbonara" by juanfratic — CC BY-NC-SA 2.0 (Flickr, non-commercial use)
+Original Creative Commons photos (attribution required):
+da-michele.jpg          : "Pizzeria Da Michele, Napoli" by Husky, CC BY 4.0 (Wikimedia Commons)
+da-michele-pizza.jpg    : "La vera pizza Napolitana" by Leandro's World Tour, CC BY 2.0 (Flickr)
+la-renella-pizza.jpg    : "La Renella Pizza" by daryl_mitchell, CC BY-SA 2.0 (Flickr)
+la-renella-oven.jpg     : "Pizza Oven 3" by daryl_mitchell, CC BY-SA 2.0 (Flickr)
+da-fortunata-pasta.jpg  : "Pasta - Osteria da Fortunata - Roma" by juanfratic, CC BY-NC-SA 2.0 (Flickr)
+da-fortunata-strozza.jpg: "Strozzapreti freschi fatti al momento alla carbonara" by juanfratic, CC BY-NC-SA 2.0 (Flickr)
 
-All other map spots show a "photos coming soon" placeholder until real photos are added.
+All other photos (added Nov 2026) are owned by the restaurants, publications or
+photographers credited in map.html and are shown with credit, not under a licence.

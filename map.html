@@ -153,6 +153,34 @@
             stroke-linecap: round;
         }
 
+        /* PHOTO CREDITS (small toggle, bottom-left of the map) */
+        .credits-btn {
+            position: absolute; left: 1rem; bottom: 1rem; z-index: 500;
+            font-family: 'Inter', sans-serif; font-size: 0.6rem; letter-spacing: 0.16em;
+            text-transform: uppercase; font-weight: 600; color: var(--muted);
+            background: rgba(251,250,246,0.92); border: 1px solid var(--line);
+            padding: 0.45rem 0.7rem; cursor: pointer; backdrop-filter: blur(8px);
+            transition: color 0.2s;
+        }
+        .credits-btn:hover, .credits-btn[aria-expanded="true"] { color: var(--accent); }
+        .credits-panel {
+            position: absolute; left: 1rem; bottom: 3.3rem; z-index: 500;
+            width: min(380px, calc(100% - 2rem)); max-height: min(60%, 460px); overflow-y: auto;
+            background: rgba(251,250,246,0.98); border: 1px solid var(--line);
+            box-shadow: 0 12px 36px rgba(13,10,8,0.12); padding: 0.9rem 1.1rem 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .credits-panel h3 {
+            font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;
+        }
+        .credits-note { font-size: 0.68rem; color: var(--muted); line-height: 1.45; margin-bottom: 0.7rem; }
+        .credits-list { list-style: none; margin: 0; padding: 0; }
+        .credits-list li { font-size: 0.7rem; line-height: 1.45; color: var(--ink); padding: 0.4rem 0; border-top: 1px solid var(--line); }
+        .credits-list .cr-spot { font-weight: 700; display: block; }
+        .credits-list a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+        .credits-list a:hover { color: var(--accent); }
+
         /* KEY PANEL (inside map, toggleable) */
         .key-panel {
             position: absolute;
@@ -558,6 +586,32 @@
             margin-right: 0.35rem;
             font-size: 0.78rem;
         }
+        .star-half {
+            background: linear-gradient(90deg, var(--star) 50%, var(--line-strong) 50%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        /* UNESCO World Heritage badge (gold) */
+        .popup-unesco, .key-unesco {
+            display: inline-block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #4a3608;
+            background: linear-gradient(135deg, #f3dc8a 0%, #d9ad3c 55%, #c8952a 100%);
+            border: 1px solid rgba(120,85,10,0.35);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 2px 6px rgba(150,110,20,0.18);
+            padding: 0.3em 0.62em;
+            border-radius: 3px;
+            margin-bottom: 0.8rem;
+            cursor: help;
+        }
+        .popup-focus + .popup-unesco { margin-left: 0.35rem; }
+        .key-unesco { font-size: 0.52rem; padding: 0.22em 0.45em; margin: 0 0.35rem 0 0; cursor: default; vertical-align: 1px; }
+        .key-unesco-note { font-size: 0.68rem; color: var(--muted); line-height: 1.4; margin-top: 0.7rem; }
         /* focus pill (right under the stars) */
         .popup-focus {
             display: inline-block;
@@ -737,7 +791,14 @@
                     <div class="key-stars">★★★<span class="dim">★★</span></div>
                     <p class="key-rating-note">Out of five — three stars is the lowest I'll bother posting.</p>
                 </div>
+                <p class="key-unesco-note"><span class="key-unesco">UNESCO</span>Inside a UNESCO World Heritage Site (a protected historic centre).</p>
             </div>
+        </div>
+        <button id="credits-btn" class="credits-btn" type="button" aria-expanded="false" aria-controls="credits-panel">Photo credits</button>
+        <div id="credits-panel" class="credits-panel" role="dialog" aria-label="Photo credits" hidden>
+            <h3>Photo credits</h3>
+            <p class="credits-note">Photos belong to their owners and are shown with credit. If one is yours and you'd like it changed or removed, get in touch.</p>
+            <ul class="credits-list" id="credits-list"></ul>
         </div>
     </div>
 
@@ -760,7 +821,8 @@
 //    country   — top-level grouping in the sidebar
 //    city      — second-level grouping
 //    category  — "meals" | "snacks" | "desserts" (drives marker shape/color)
-//    rating    — your star rating, 3 to 5
+//    rating    — your star rating, 3 to 5 (halves like 4.5 are fine)
+//    unesco    — optional: name of the UNESCO World Heritage Site the spot sits in (shows a gold badge)
 //    coords    — [lat, lng]
 //    writeup   — your personal note
 //    photos    — array of image paths (a small gallery, 4–5 each).
@@ -771,6 +833,7 @@ const restaurants = [
     // Photo 1: "Pizzeria Da Michele, Napoli.jpg" by Husky, CC BY 4.0 (Wikimedia Commons)
     { name: "L'Antica Pizzeria da Michele", country: "Italy", city: "Naples", category: "meals",
       rating: 5,
+      unesco: "Historic Centre of Naples",
       coords: [40.849982, 14.2632526],
       address: "Via Cesare Sersale 1/3, 80139 Napoli",
       writeup: "The pizza that ruins all other pizza. Open since 1870 and still run by the Condurro family, this Forcella institution makes exactly two pies, Margherita and Marinara, and refuses to do anything else. No frills, paper plates, and a ticket-and-wait crowd spilling into the street. The dough is soft, blistered and faintly sour; the San Marzano and fior di latte do the rest. Yes, it's the one from Eat, Pray, Love. Order the Margherita, double mozzarella, and don't overthink it.",
@@ -781,12 +844,13 @@ const restaurants = [
 
     { name: "Gino Sorbillo (Lievito Madre)", country: "Italy", city: "Rome", category: "meals",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.905870, 12.476420],
       address: "Piazza Augusto Imperatore 46/48, 00186 Roma",
       writeup: "The Rome flagship of Naples legend Gino Sorbillo, right on Piazza Augusto Imperatore beside the Mausoleum of Augustus. The draw is true Neapolitan pizza on a soft, blistered cornicione built from lievito madre (natural mother yeast). Order the Margherita or the Marinara to taste the dough at its purest. Expect a buzzy room and a wait at peak hours; lunch is the calmer bet.",
       focus: "Neapolitan pizza",
       highlights: ["Margherita on lievito madre dough", "Marinara", "Fried starters (fritti)"],
-      photos: [],
+      photos: ["map-photos/sorbillo-augusto-1.jpg", "map-photos/sorbillo-augusto-2.jpg"],
       menu: "https://www.sorbillo.it/" },
 
     { name: "Gino Sorbillo (Prati)", country: "Italy", city: "Rome", category: "meals",
@@ -796,11 +860,12 @@ const restaurants = [
       writeup: "Sorbillo's Prati outpost, tucked between Via Cola di Rienzo and the Vatican, runs the Pizza Gourmand concept built around regional Italian ingredients. Same airy, naturally leavened base as the rest of the family, in a quieter, residential corner. A reliable Margherita or fritti stop before or after the Vatican Museums.",
       focus: "Neapolitan pizza",
       highlights: ["Regional gourmand pizzas", "Classic Margherita", "Fried starters (fritti)"],
-      photos: [],
+      photos: ["map-photos/sorbillo-prati-1.jpg", "map-photos/sorbillo-prati-2.jpg"],
       menu: "https://www.sorbillo.it/" },
 
     { name: "La Renella", country: "Italy", city: "Rome", category: "meals-snacks",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.890130, 12.469560],
       address: "Via del Moro 15, 00153 Roma",
       writeup: "A historic Trastevere bakery whose wood-fired ovens have run for well over a century, beloved for its pizza al taglio sold by weight and cut to order. Point at the trays of focaccia, pizza bianca and rotating seasonal slices; the potato-and-rosemary and the simple pizza rossa are the ones to chase. They also turn out proper bread and biscotti, so it works as a quick snack stop or a full lunch on the go.",
@@ -811,12 +876,13 @@ const restaurants = [
 
     { name: "L'Elementare (Trastevere)", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.892470, 12.467890],
       address: "Via Benedetta 23, 00153 Roma",
       writeup: "Mirko Rizzo's original pizzeria, championing the rolled-out, paper-thin and crackly tonda romana cooked in a wood-fired oven. Come for the scrocchiarella-style base topped with classics or seasonal combinations, washed down with a well-chosen craft beer. Small and lively, with a young Trastevere crowd; go early or be ready to wait.",
       focus: "Roman tonda pizza",
       highlights: ["Thin, crackly tonda romana", "Seasonal toppings", "Well-chosen craft beer"],
-      photos: [],
+      photos: ["map-photos/elementare-trastevere-1.jpg", "map-photos/elementare-trastevere-2.jpg"],
       menu: "https://www.pizzerialelementare.it/" },
 
     { name: "L'Elementare (Testaccio)", country: "Italy", city: "Rome", category: "meals",
@@ -826,41 +892,45 @@ const restaurants = [
       writeup: "The Testaccio location of L'Elementare, bringing Mirko Rizzo's signature thin, ultra-crispy Roman tonda to the city's great food district by the Tiber. Same philosophy as the Trastevere original (a featherweight, crackly crust) in a roomier, neighborhood-feeling room. A good pick if you want the pizza without the Trastevere crush.",
       focus: "Roman tonda pizza",
       highlights: ["Crispy Roman tonda", "Seasonal pizzas", "Roomy, local-feeling room"],
-      photos: [],
+      photos: ["map-photos/elementare-testaccio-1.jpg", "map-photos/elementare-testaccio-2.jpg"],
       menu: "https://www.pizzerialelementare.it/" },
 
     { name: "Felice a Testaccio", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.878260, 12.475380],
       address: "Via Mastro Giorgio 29, 00153 Roma",
       writeup: "A Testaccio institution founded in 1936, serving textbook Roman trattoria cooking in a warm, no-nonsense room. Its tonnarelli cacio e pepe, finished and tossed at your table, is the dish people travel for. Save room for the Roman classics that follow, like abbacchio or a proper tiramisu. Book at least a day ahead, because it's always full.",
       focus: "Roman trattoria",
       highlights: ["Tonnarelli cacio e pepe, tossed tableside", "Abbacchio (Roman lamb)", "Tiramisù"],
-      photos: [],
+      photos: ["map-photos/felice-testaccio-1.jpg", "map-photos/felice-testaccio-2.jpg"],
       menu: "https://feliceatestaccio.com/en/menu/" },
 
     { name: "Pastificio Guerra", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.906320, 12.480010],
       address: "Via della Croce 8, 00187 Roma",
       writeup: "A working fresh-pasta shop near the Spanish Steps that, each afternoon, cooks its handmade pasta into one of two daily dishes for a handful of euros. There are no real seats and no ceremony: you grab a plastic dish of pasta and eat standing on the street, which is half the charm. Cash-friendly and quick. Arrive before the lunch rush, because when it's gone it's gone.",
       focus: "Fresh pasta, standing",
       highlights: ["Two daily fresh-pasta dishes", "A few euros, eaten standing", "Quick lunch by the Spanish Steps"],
-      photos: [],
+      photos: ["map-photos/pastificio-guerra-1.jpg", "map-photos/pastificio-guerra-2.jpg"],
       menu: "https://www.instagram.com/pastificio_guerra1918/" },
 
     { name: "L'Orso 80", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.900570, 12.472390],
       address: "Via dell'Orso 33, 00186 Roma",
       writeup: "A long-running family trattoria on Via dell'Orso, a few steps from Piazza Navona, trading in generous Roman cooking and fresh fish. The legendary draw is the antipasto della casa, a parade of small plates from meatballs to marinated vegetables, easily a meal in itself. Follow it with a classic carbonara or amatriciana. Old-school service and a comfortable, slightly throwback dining room.",
       focus: "Roman trattoria",
       highlights: ["Antipasto della casa (huge spread)", "Carbonara and amatriciana", "Fresh fish"],
-      photos: [],
+      photos: ["map-photos/orso-80-1.jpg", "map-photos/orso-80-2.jpg"],
       menu: "https://www.orso80.it/" },
 
     { name: "Osteria da Fortunata", country: "Italy", city: "Rome", category: "meals",
       rating: 3,
+      unesco: "Historic Centre of Rome",
       coords: [41.896126, 12.471648],
       address: "Via del Pellegrino 11, 00186 Roma",
       writeup: "A bustling osteria near Campo de' Fiori known for the nonne rolling and cutting fresh pasta by hand in the front window. The move is the handmade pasta (fettuccine, tonnarelli and ravioli) dressed in Roman classics like cacio e pepe or amatriciana. It has become very popular, so expect a queue and aim to arrive early or off-peak. Casual, lively, and fairly priced for the area.",
@@ -876,7 +946,7 @@ const restaurants = [
       writeup: "A tiny Middle Eastern street-food spot in residential Monteverde Vecchio, opened in 2023 by Nada alongside her mother Aqla, after whom it's named, drawing on Yemeni and Ethiopian cooking. Expect generous wraps and plates built around slow-spiced meats, fresh-baked flatbread and house sauces rather than the usual Roman fare. Portions are big and prices are gentle. A warm, family-run spot the neighborhood has quietly adopted.",
       focus: "Middle Eastern street food",
       highlights: ["Slow-spiced meat wraps", "Fresh-baked flatbread", "Yemeni and Ethiopian flavors"],
-      photos: [], menu: "https://www.instagram.com/aqla_streetfood/" },
+      photos: ["map-photos/aqla-1.jpg", "map-photos/aqla-2.jpg"], menu: "https://www.instagram.com/aqla_streetfood/" },
 
     { name: "La Baotique", country: "Italy", city: "Rome", category: "meals-snacks",
       rating: 4,
@@ -885,7 +955,7 @@ const restaurants = [
       writeup: "A small Prati spot near the Vatican specializing in handmade bao buns and Chinese dumplings made fresh in-house. Order the fluffy steamed bao stuffed with braised pork, plus a plate of the pan-fried or steamed dumplings. Casual and counter-style, great for a quick, cheap bite or takeaway between sights.",
       focus: "Chinese bao and dumplings",
       highlights: ["Steamed pork bao", "Pan-fried and steamed dumplings", "Cheap, quick, takeaway"],
-      photos: [], menu: "https://www.instagram.com/labaotique/" },
+      photos: ["map-photos/la-baotique-1.jpg"], menu: "https://www.instagram.com/labaotique/" },
 
     { name: "Il Bar Sotto il Mare", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
@@ -894,34 +964,37 @@ const restaurants = [
       writeup: "Despite 'Bar' in the name, this is a long-running, family-run seafood trattoria in Prati a short walk from the Vatican, all nautical blue-and-white. Come for the raw appetizers like gambero rosso and oysters, and seafood pastas such as spaghetti alle vongole. Portions are generous and the fish is fresh, at prices fairer than the tourist traps nearby. Book ahead on weekends.",
       focus: "Seafood trattoria",
       highlights: ["Raw appetizers (gambero rosso, oysters)", "Spaghetti alle vongole", "Fresh fish at fair prices"],
-      photos: [], menu: "https://ilbarsottoilmare.it/" },
+      photos: ["map-photos/bar-sotto-il-mare-1.jpg", "map-photos/bar-sotto-il-mare-2.jpg"], menu: "https://ilbarsottoilmare.it/" },
 
     { name: "All'Antico Vinaio (Via del Corso)", country: "Italy", city: "Rome", category: "meals",
       rating: 3,
+      unesco: "Historic Centre of Rome",
       coords: [41.906, 12.4783],
       address: "Via del Corso 510, 00186 Roma",
       writeup: "The Florentine schiacciata phenomenon's main central-Rome flagship, a two-floor shop with an open kitchen near the top of Via del Corso by Piazza del Popolo. Order a signature stuffed schiacciata like La Favolosa (porchetta, pecorino cream, artichoke and spicy aubergine), pressed warm on house-made flatbread. They're huge, cheap and easily shareable. The line moves fast; there are other Rome branches if this one is mobbed.",
       focus: "Schiacciata sandwiches",
       highlights: ["La Favolosa schiacciata", "Stuffed schiacciate on warm flatbread", "Huge, cheap, shareable"],
-      photos: [], menu: "https://www.allanticovinaio.com/roma-via-del-corso/" },
+      photos: ["map-photos/antico-vinaio-corso-1.jpg", "map-photos/antico-vinaio-corso-2.jpg"], menu: "https://www.allanticovinaio.com/roma-via-del-corso/" },
 
     { name: "Dagnino", country: "Italy", city: "Rome", category: "dessert-cafes",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.90348, 12.4952],
       address: "Galleria Esedra, Via Vittorio Emanuele Orlando 75, 00185 Roma",
       writeup: "A 1950s Sicilian pasticceria tucked inside the Galleria Esedra near Piazza della Repubblica, its mid-century interior a genuine time capsule of vintage Rome. This is the place for proper Sicilian sweets: cannoli filled to order, cassata, and excellent granita with brioche in summer. Good coffee too, at a classic stand-up bar. A lovely stop for breakfast or an afternoon dolce.",
       focus: "Sicilian pastry",
       highlights: ["Cannoli, filled to order", "Cassata", "Granita with brioche"],
-      photos: [], menu: "https://www.dagnino.com/" },
+      photos: ["map-photos/dagnino-1.jpg", "map-photos/dagnino-2.jpg"], menu: "https://www.dagnino.com/" },
 
     { name: "Ciampini", country: "Italy", city: "Rome", category: "dessert-cafes",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.903417, 12.478694],
       address: "Piazza di San Lorenzo in Lucina 29, 00186 Roma",
       writeup: "A historic Roman cafe-bistrot on the elegant pedestrian Piazza San Lorenzo in Lucina, polished for a morning espresso and pastry or an aperitivo at the outdoor tables. The Ciampini name is also famous for its gelato, and the people-watching is half the appeal. (A separate sister location sits near Trinita dei Monti; this is the San Lorenzo in Lucina cafe.)",
       focus: "Café and gelato",
       highlights: ["House gelato", "Espresso and pastries", "Piazza-side aperitivo"],
-      photos: [], menu: "https://ciampini.com/" },
+      photos: ["map-photos/ciampini-1.jpg", "map-photos/ciampini-2.jpg"], menu: "https://ciampini.com/" },
 
     { name: "Pasticceria Parenti", country: "Italy", city: "Rome", category: "dessert-cafes",
       rating: 5,
@@ -930,7 +1003,7 @@ const restaurants = [
       writeup: "A Prati bar-pasticceria-gelateria on Via Ottaviano near the Ottaviano metro and the Vatican. A reliable neighborhood stop for breakfast cornetti and espresso, classic Italian pastries, and gelato. Nothing flashy, just dependable and well-priced. Easy to fold into a Vatican-area morning.",
       focus: "Café-pasticceria-gelateria",
       highlights: ["Cornetti and espresso", "Italian pastries", "Gelato"],
-      photos: [], menu: "https://www.instagram.com/pasticceria_parenti/" },
+      photos: ["map-photos/parenti-1.jpg", "map-photos/parenti-2.jpg"], menu: "https://www.instagram.com/pasticceria_parenti/" },
 
     { name: "F.lli Volpicelli", country: "Italy", city: "Rome", category: "cafes",
       rating: 5,
@@ -943,12 +1016,13 @@ const restaurants = [
 
     { name: "Giolitti", country: "Italy", city: "Rome", category: "desserts",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.901019, 12.477186],
       address: "Via degli Uffici del Vicario 40, 00186 Roma",
       writeup: "Rome's most famous historic gelateria, in business since 1890, a marble-and-mirrors institution a short walk from the Pantheon and Montecitorio. Join the queue, pay first, then choose classics like pistachio, gianduia and zabaione, piled high and crowned with panna. Touristy but genuinely good and quintessentially Roman. It stays open late, so it works as a post-dinner stop.",
       focus: "Historic gelato",
       highlights: ["Classics: pistachio, gianduia, zabaione", "Crowned with panna", "Open late, near the Pantheon"],
-      photos: [], menu: "https://www.giolitti.it/en/" },
+      photos: ["map-photos/giolitti-1.jpg", "map-photos/giolitti-2.jpg"], menu: "https://www.giolitti.it/en/" },
 
     { name: "Old Bridge", country: "Italy", city: "Rome", category: "desserts",
       rating: 3,
@@ -957,16 +1031,17 @@ const restaurants = [
       writeup: "A beloved artisanal gelateria running since 1987 right by the Vatican walls, a couple of minutes from St. Peter's Square. Known for generous scoops at honest prices and house-made gelato using whole Italian milk and no artificial colors. The line moves quickly. Grab a cone after the Vatican Museums.",
       focus: "Artisanal gelato",
       highlights: ["Generous scoops, honest prices", "Whole-milk gelato, no artificial colors", "Steps from St. Peter's"],
-      photos: [], menu: "https://gelateriaoldbridge.com/" },
+      photos: ["map-photos/old-bridge-1.jpg", "map-photos/old-bridge-2.jpg"], menu: "https://gelateriaoldbridge.com/" },
 
     { name: "OTALEG! (Trastevere)", country: "Italy", city: "Rome", category: "desserts",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.8869, 12.4699],
       address: "Via di San Cosimato 14/A, 00153 Roma",
       writeup: "Marco Radicioni's gourmet gelateria ('gelato' spelled backwards), the Trastevere outpost between Piazza San Cosimato and Piazza San Calisto. Around 60 strictly seasonal flavors rotate daily, from impeccable pistachio and hazelnut to experimental savory scoops like cacio e pepe on a crisp waffle. One of the most respected gelaterie in the city. Ask what's freshest that day.",
       focus: "Gourmet gelato",
       highlights: ["Around 60 seasonal flavors", "Pistachio and hazelnut", "Savory scoops like cacio e pepe"],
-      photos: [], menu: "https://www.instagram.com/otaleg.radicioni/" },
+      photos: ["map-photos/otaleg-trastevere-1.jpg", "map-photos/otaleg-trastevere-2.jpg"], menu: "https://www.instagram.com/otaleg.radicioni/" },
 
     { name: "OTALEG! (Monteverde)", country: "Italy", city: "Rome", category: "desserts",
       rating: 5,
@@ -975,7 +1050,7 @@ const restaurants = [
       writeup: "The second OTALEG, in the Monteverde and Gianicolense area on Viale dei Quattro Venti, from the same Marco Radicioni. Same philosophy as Trastevere: a rotating seasonal lineup spanning refined classics and creative, sometimes savory, experiments. A quieter, more local-feeling alternative to the Trastevere crowds, and worth the detour for serious gelato fans.",
       focus: "Gourmet gelato",
       highlights: ["Rotating seasonal flavors", "Refined classics and experiments", "Quieter than Trastevere"],
-      photos: [], menu: "https://www.instagram.com/otaleg.radicioni/" },
+      photos: ["map-photos/otaleg-monteverde-1.jpg", "map-photos/otaleg-monteverde-2.jpg"], menu: "https://www.instagram.com/otaleg.radicioni/" },
 
     { name: "Creperia Michelangelo", country: "Italy", city: "Rome", category: "desserts",
       rating: 5,
@@ -984,7 +1059,7 @@ const restaurants = [
       writeup: "A long-running spot near Castel Sant'Angelo and St. Peter's offering 90-plus sweet and savory crepe fillings made to order, plus gelato. Sweet runs from Nutella to ricotta; the savory side has prosciutto and cheese. Cheap, filling and customizable, it's a handy bite in the busy Vatican area, good for a late-night sugar fix too.",
       focus: "Crêpes and gelato",
       highlights: ["90-plus crepe fillings", "Sweet: Nutella, ricotta", "Savory: prosciutto, cheese"],
-      photos: [], menu: "https://www.instagram.com/creperiamichelangelo/" },
+      photos: ["map-photos/creperia-michelangelo-1.jpg", "map-photos/creperia-michelangelo-2.jpg"], menu: "https://www.instagram.com/creperiamichelangelo/" },
 
     { name: "La Gatta Mangiona", country: "Italy", city: "Rome", category: "meals",
       rating: 3,
@@ -993,7 +1068,7 @@ const restaurants = [
       writeup: "Opened in 1999 by Giancarlo Casa, La Gatta Mangiona is widely credited as one of the pizzerias that pushed Roman pizza toward higher-quality dough and ingredients, and it remains a Monteverde institution decades on. The kitchen turns out leavened, wood-fired Neapolitan-leaning rounds alongside excellent fried starters like supplì and ascolive, plus a serious craft-beer list. Go for a classic margherita to judge the dough, then branch into one of the seasonal specials. Book ahead, especially on weekends, as the dining room fills quickly with locals.",
       focus: "Wood-fired pizza",
       highlights: ["Leavened wood-fired rounds", "Supplì and ascolive", "Serious craft-beer list"],
-      photos: [], menu: "https://lagattamangiona.com/" },
+      photos: ["map-photos/gatta-mangiona-1.jpg", "map-photos/gatta-mangiona-2.jpg"], menu: "https://lagattamangiona.com/" },
 
     { name: "Bao Bao Dumpling", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
@@ -1002,34 +1077,37 @@ const restaurants = [
       writeup: "Bao Bao brought a focused, handmade approach to Chinese ravioli in Prati, with an open laboratory where you can watch the dumplings being folded. The menu runs through steamed and pan-fried versions filled with pork, beef, shrimp, chicken or vegetables, notably made without added MSG. Order a mixed plate of jiaozi to compare fillings, and don't skip the soup dumplings if available. It's a compact spot geared toward dine-in, takeaway and delivery, so arrive a little early at peak hours.",
       focus: "Chinese dumplings",
       highlights: ["Handmade jiaozi, steamed or pan-fried", "Soup dumplings", "Made without added MSG"],
-      photos: [], menu: "https://www.dumplingbaobao.it/" },
+      photos: ["map-photos/bao-bao-1.jpg", "map-photos/bao-bao-2.jpg"], menu: "https://www.dumplingbaobao.it/" },
 
     { name: "Ristorante Phở 1", country: "Italy", city: "Rome", category: "meals",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.89496, 12.50043],
       address: "Via Merulana 115, 00185 Roma",
       writeup: "Phở 1 is a small, well-regarded Vietnamese kitchen on Via Merulana, near the Esquilino market district that supplies much of Rome's Asian produce. As the name signals, the house specialty is phở, the aromatic beef or chicken noodle soup, alongside spring rolls and other Vietnamese staples. Order a phở bò and add fresh herbs and lime to taste; it's a comforting, budget-friendly antidote to a week of pasta. The room is cozy and popular, so expect a wait at lunch and dinner peaks.",
       focus: "Vietnamese",
       highlights: ["Phở bò (beef noodle soup)", "Fresh spring rolls", "Budget-friendly and cozy"],
-      photos: [], menu: "https://www.facebook.com/pho1roma/" },
+      photos: ["map-photos/pho-1-1.jpg", "map-photos/pho-1-2.jpg"], menu: "https://www.facebook.com/pho1roma/" },
 
     { name: "Sant'Eustachio Il Caffè", country: "Italy", city: "Rome", category: "cafes",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.8987, 12.4757],
       address: "Piazza Sant'Eustachio 82, 00186 Roma",
       writeup: "Open since 1938 and tucked into a quiet piazza between the Pantheon and Piazza Navona, Sant'Eustachio is one of Rome's most famous coffee bars, still roasting its beans over wood. The signature is the gran caffè, served already sweetened with a thick crema whipped behind a deliberately shielded counter so the technique stays secret. Order it at the bar standing up for the authentic (and cheaper) experience, and specify amaro if you want it unsweetened. Expect a crowd, but the line at the counter moves fast.",
       focus: "Historic coffee bar",
       highlights: ["Gran caffè (signature sweet espresso)", "Wood-roasted beans", "Best enjoyed standing at the bar"],
-      photos: [], menu: "https://caffesanteustachio.com/?lang=en" },
+      photos: ["map-photos/sant-eustachio-1.jpg", "map-photos/sant-eustachio-2.jpg"], menu: "https://caffesanteustachio.com/?lang=en" },
 
     { name: "La Casa del Caffè Tazza d'Oro", country: "Italy", city: "Rome", category: "cafes",
       rating: 5,
+      unesco: "Historic Centre of Rome",
       coords: [41.89885, 12.47747],
       address: "Via degli Orfani 84, 00186 Roma",
       writeup: "Founded in 1944 just steps from the Pantheon, Tazza d'Oro is a historic roastery and bar where the espresso is consistently excellent and the air smells of roasting beans. Its claim to fame is the granita di caffè con panna, a frozen coffee layered with whipped cream that is essential on a hot Roman afternoon. Drink your espresso standing at the bar, then buy a bag of the house blend to take home. It's busy with tourists given the location, but the quality holds up to the hype.",
       focus: "Historic coffee bar",
       highlights: ["Granita di caffè con panna", "Excellent espresso", "House blend to take home"],
-      photos: [], menu: "https://www.tazzadorocoffeeshop.com/en/homepage/" },
+      photos: ["map-photos/tazza-doro-1.jpg", "map-photos/tazza-doro-2.jpg"], menu: "https://www.tazzadorocoffeeshop.com/en/homepage/" },
 
     { name: "Caffè Vanni", country: "Italy", city: "Rome", category: "cafes",
       rating: 4,
@@ -1038,34 +1116,37 @@ const restaurants = [
       writeup: "A Roman institution founded in 1929 and now run by the third generation of the Vanni family, this Prati landmark near the RAI headquarters is part café, pasticceria, gelateria and wine bar. Everything is made in-house, from pastries and gelato to gastronomia, using quality ingredients without preservatives, which makes it a reliable all-day stop. Come for a cornetto and cappuccino in the morning, or an aperitivo later, and let the counter guide you to whatever's freshest. It's a neighborhood gathering place rather than a tourist spot, which is part of the appeal.",
       focus: "Café-pasticceria-gelateria",
       highlights: ["House pastries and gelato", "Cornetto and cappuccino", "Aperitivo"],
-      photos: [], menu: "https://www.vanni.it/" },
+      photos: ["map-photos/caffe-vanni-1.jpg", "map-photos/caffe-vanni-2.jpg"], menu: "https://www.vanni.it/" },
 
     { name: "Caffè Trastevere", country: "Italy", city: "Rome", category: "cafes",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.88472, 12.4732],
       address: "Viale di Trastevere 50, 00153 Roma",
       writeup: "Caffè Trastevere is a bustling corner bar on the main Viale di Trastevere, opening early and trading in espresso drinks, fresh pastries and the everyday rhythm of Roman café life. It's the kind of place to grab a quick cappuccino and cornetto at the counter rather than a destination meal, handy for fueling up before wandering Trastevere's lanes. Stand at the bar to keep it cheap and fast, and check the pastry case for what's just out of the oven. Hours run from very early morning into the evening.",
       focus: "Neighborhood café",
       highlights: ["Espresso and cappuccino", "Fresh cornetti", "Quick counter stop"],
-      photos: [], menu: "https://www.instagram.com/caffetrastevere/" },
+      photos: ["map-photos/caffe-trastevere-1.jpg"], menu: "https://www.instagram.com/caffetrastevere/" },
 
     { name: "Pasticceria Regoli", country: "Italy", city: "Rome", category: "cafes",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.89494, 12.50252],
       address: "Via dello Statuto 60, 00185 Roma",
       writeup: "Open since 1916, Regoli is one of Rome's most beloved historic pasticcerie, a short walk from the Santa Maria Maggiore basilica in Esquilino. It is famous above all for the maritozzo con la panna, a soft sweet bun split and overstuffed with whipped cream, but the fruit tarts and classic Roman pastries are equally worth the queue. Buy your pastries at the shop counter, or take them next door to the family's bar to enjoy with coffee. Mornings and Sunday are peak times, so be prepared to wait.",
       focus: "Historic pasticceria",
       highlights: ["Maritozzo con la panna", "Fruit tarts", "Classic Roman pastries"],
-      photos: [], menu: "https://www.instagram.com/pasticceriaregoli/" },
+      photos: ["map-photos/regoli-1.jpg", "map-photos/regoli-2.jpg"], menu: "https://www.instagram.com/pasticceriaregoli/" },
 
     { name: "Pasticceria Barberini", country: "Italy", city: "Rome", category: "dessert-cafes",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.87909, 12.4764],
       address: "Via Marmorata 41, 00153 Roma",
       writeup: "Operating since 1925, Pasticceria Barberini is a Testaccio classic on busy Via Marmorata between Piazza Testaccio and the Piramide. It's a full-service bar and pastry shop where Romans line up for cornetti, mignon pastries, cakes and a proper espresso throughout the day. Order a cornetto and cappuccino for a quintessential local breakfast, and browse the case of small pastries to assemble a box. Open daily into the evening, it makes an easy stop while exploring the Testaccio food scene.",
       focus: "Pasticceria and bar",
       highlights: ["Cornetti and mignon pastries", "Cakes", "Proper espresso"],
-      photos: [], menu: "https://www.pasticceriabarberini.it/" },
+      photos: ["map-photos/barberini-1.jpg", "map-photos/barberini-2.jpg"], menu: "https://www.pasticceriabarberini.it/" },
 
     { name: "Castroni (Cola di Rienzo)", country: "Italy", city: "Rome", category: "dessert-cafes",
       rating: 4,
@@ -1074,7 +1155,7 @@ const restaurants = [
       writeup: "The flagship Castroni opened on Via Cola di Rienzo in 1932 and remains the city's most famous gourmet emporium, a treasure cave of international groceries, hard-to-find ingredients, sweets and house-roasted coffee. Beyond the shelves, there's a coffee bar where you can order an espresso with the shop's signature thick crema while surrounded by goods from around the world. Come to stock up on Italian pantry staples and unusual imports, and pause for a coffee at the counter. It's a Prati landmark and gets crowded, so shop with a plan.",
       focus: "Gourmet emporium, coffee",
       highlights: ["House-roasted coffee at the bar", "International groceries", "Italian pantry staples"],
-      photos: [], menu: "https://www.castronicoladirienzo.com/" },
+      photos: ["map-photos/castroni-cola-di-rienzo-1.jpg"], menu: "https://www.castronicoladirienzo.com/" },
 
     { name: "Forno Prelibato", country: "Italy", city: "Rome", category: "snacks",
       rating: 5,
@@ -1083,16 +1164,17 @@ const restaurants = [
       writeup: "Prelibato is a panificio con cucina, a bakery-with-kitchen near the green expanse of Villa Pamphili, run by baker Stefano Preli. It trades in pizza bianca, pizza al taglio, focaccia, quiches and savory bakes alongside sweets like maritozzi and, in season, panettone, mostly geared to takeaway and grab-and-go. Order a slice of well-leavened pizza by weight and a maritozzo, ideal to carry into the park for a picnic. It's a neighborhood spot rather than a sit-down restaurant, busiest at lunch.",
       focus: "Bakery",
       highlights: ["Pizza bianca and al taglio", "Focaccia and quiches", "Maritozzi"],
-      photos: [], menu: "https://www.instagram.com/forno_prelibato/" },
+      photos: ["map-photos/forno-prelibato-1.jpg", "map-photos/forno-prelibato-2.jpg"], menu: "https://www.instagram.com/forno_prelibato/" },
 
     { name: "Antico Forno Roscioli", country: "Italy", city: "Rome", category: "snacks",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.89469, 12.47267],
       address: "Via dei Chiavari 34, 00186 Roma",
       writeup: "The Roscioli family's historic forno, near Campo de' Fiori, is one of the most respected bakeries in Rome, a working oven turning out bread, pizza and pastries for decades. It's celebrated for its pizza bianca and pizza rossa sold by weight, as well as pizza al taglio with seasonal toppings and excellent breads. Order a piece of pizza bianca, simply split and eaten warm, to understand why locals queue. It's takeaway-focused and can get packed at lunch, so go early or off-peak.",
       focus: "Bakery",
       highlights: ["Pizza bianca", "Pizza rossa", "Pizza al taglio and breads"],
-      photos: [], menu: "https://www.anticofornoroscioli.it/en/" },
+      photos: ["map-photos/roscioli-forno-1.jpg", "map-photos/roscioli-forno-2.jpg"], menu: "https://www.anticofornoroscioli.it/en/" },
 
     { name: "Panificio Beti", country: "Italy", city: "Rome", category: "snacks",
       rating: 3,
@@ -1105,21 +1187,23 @@ const restaurants = [
 
     { name: "Biscotteria Cipriani", country: "Italy", city: "Rome", category: "snacks",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.89227, 12.50012],
       address: "Via Carlo Botta 21, 00184 Roma",
       writeup: "Founded in 1906 and now run by the fourth generation, Cipriani is a wonderfully old-fashioned biscottificio near Santa Maria Maggiore, where dozens of types of biscuits are sold loose and weighed out, often from vintage tins. Expect classics like lingua di gatto, fennel biscuits, chocolate cookies and rusks, all made without preservatives in the traditional way. Buy a mixed assortment by weight to sample the range, and ask the staff for their seasonal favorites. It keeps shop hours and is closed Sunday and Monday, so plan your visit.",
       focus: "Historic biscuit shop",
       highlights: ["Biscuits sold loose by weight", "Lingua di gatto, fennel, chocolate", "No preservatives, since 1906"],
-      photos: [], menu: "https://www.pasticceriacipriani.com/" },
+      photos: ["map-photos/cipriani-1.jpg", "map-photos/cipriani-2.jpg"], menu: "https://www.pasticceriacipriani.com/" },
 
     { name: "Pasticceria Linari", country: "Italy", city: "Rome", category: "snacks",
       rating: 4,
+      unesco: "Historic Centre of Rome",
       coords: [41.87735, 12.47503],
       address: "Via Nicola Zabaglia 9, 00153 Roma",
       writeup: "Linari, going strong since 1971, is the classic neighborhood pasticceria-bar of Testaccio, a no-frills local favorite for breakfast and a midday coffee. It's known for high-quality cornetti, cream-filled maritozzi and a long case of small pastries, all paired with a reliably good espresso. Stand at the busy bar with the regulars, order a cornetto and cappuccino, and watch a slice of authentic Testaccio life. It's open daily into the evening, making it handy any time you're exploring the rione.",
       focus: "Testaccio pasticceria-bar",
       highlights: ["Cornetti and cream-filled maritozzi", "Long case of small pastries", "Reliably good espresso"],
-      photos: [], menu: "https://pasticcerialinari.com/" },
+      photos: ["map-photos/linari-1.jpg", "map-photos/linari-2.jpg"], menu: "https://pasticcerialinari.com/" },
 
     { name: "Pizzarium Bonci", country: "Italy", city: "Rome", category: "meals-snacks",
       rating: 5,
@@ -1128,7 +1212,7 @@ const restaurants = [
       writeup: "Gabriele Bonci's legendary pizza al taglio counter near the Cipro metro and the Vatican walls, often called the best pizza by the slice in Rome. Bonci, the so-called Michelangelo of pizza, tops his deeply leavened, airy bases with constantly rotating seasonal ingredients; you point at what you want and it's cut, weighed and reheated. There are no seats, just a crowded counter and the street, so plan to eat standing. Go a little off-peak and try a few different squares.",
       focus: "Roman pizza al taglio",
       highlights: ["Pizza al taglio by weight", "Rotating seasonal toppings", "Airy, deeply leavened base"],
-      photos: [], menu: "https://bonci.it/" },
+      photos: ["map-photos/pizzarium-bonci-1.jpg", "map-photos/pizzarium-bonci-2.jpg"], menu: "https://bonci.it/" },
 
     { name: "Panificio Bonci", country: "Italy", city: "Rome", category: "meals-snacks",
       rating: 5,
@@ -1137,7 +1221,113 @@ const restaurants = [
       writeup: "Bonci's bakery on Via Trionfale, the bread-and-pizza counterpart to Pizzarium a short walk away. Expect superb naturally leavened breads, pizza al taglio and pastries, plus panini and supplì to take away. It's a working forno beloved by the neighborhood, ideal for assembling a picnic or grabbing a slice on the go. Mornings are busy with the bread crowd.",
       focus: "Bakery",
       highlights: ["Naturally leavened breads", "Pizza al taglio", "Supplì and panini to go"],
-      photos: [], menu: "https://bonci.it/" },
+      photos: ["map-photos/panificio-bonci-1.jpg"], menu: "https://bonci.it/" },
+    { name: "Pizzeria Brandi", country: "Italy", city: "Naples", category: "meals",
+      rating: 5,
+      unesco: "Historic Centre of Naples",
+      coords: [40.836747, 14.246897],
+      address: "Salita Sant'Anna di Palazzo 1/2, 80132 Napoli",
+      writeup: "The pizzeria that claims the Margherita. Its roots go back to 1780, and the legend (proudly backed by a framed 1889 letter from the royal household) says pizzaiolo Raffaele Esposito made a tomato, mozzarella and basil pie here for Queen Margherita of Savoy, who gave it her name. A marble plaque inside marks the centenary. You're here to eat a Margherita where the story began, soft and blistered in true Neapolitan style. It sits on a little stepped lane off Via Chiaia, a minute from Piazza del Plebiscito; closed Mondays, so book ahead.",
+      focus: "Neapolitan pizza",
+      highlights: ["Pizza Margherita", "Pizza Marinara", "Fried montanara"],
+      photos: ["map-photos/brandi-1.jpg", "map-photos/brandi-2.jpg"], menu: "https://pizzeriabrandi.com/pizzas/" },
+    { name: "Zia Esterina Sorbillo", country: "Italy", city: "Naples", category: "meals-snacks",
+      rating: 5,
+      unesco: "Historic Centre of Naples",
+      coords: [40.837467, 14.248255],
+      address: "Piazza Trieste e Trento 53, 80132 Napoli",
+      writeup: "Gino Sorbillo's fried-pizza counter, opened in 2014 and named for his aunt Esterina, right on Piazza Trieste e Trento by Gambrinus. It does one thing: the pizza fritta, a puffy fried calzone stuffed to order and handed over hot in paper for a few euros. Go classic with ricotta, cicoli (pork cracklings), provola and black pepper. It's a takeaway counter, so eat it standing in the piazza. Sister shops are on Via dei Tribunali and Via Nilo if you're in the old centre.",
+      focus: "Pizza fritta",
+      highlights: ["Classic pizza fritta with ricotta, cicoli, provola and pepper", "Pizza fritta with Napoli salami", "Tomato and provola"],
+      photos: ["map-photos/zia-esterina-1.jpg", "map-photos/zia-esterina-2.jpg"], menu: "https://www.sorbillo.it/antica-pizza-fritta-da-zia-esterina-sorbillo/" },
+    { name: "Gelateria Mennella", country: "Italy", city: "Naples", category: "desserts",
+      rating: 5,
+      unesco: "Historic Centre of Naples",
+      coords: [40.837606, 14.247991],
+      address: "Piazza Trieste e Trento 57, 80132 Napoli",
+      writeup: "Naples' favorite gelato family, which began as Antonio Mennella's pastry shop in Torre del Greco in 1969. The base is made in their own lab and churned fresh in each shop, with house-made ripples like the gianduia cream. Order the Mennella Rock and a pistachio, ideally in the biscuit cone they roll to order on the hotplate. This branch is right beside Gambrinus; the busy Via Toledo shop and Piazza Dante are other central options.",
+      focus: "Artisanal gelato",
+      highlights: ["Mennella Rock (fior di latte, gianduia, biscuit)", "Pistachio", "Cone rolled fresh on the hotplate"],
+      photos: ["map-photos/mennella-1.jpg", "map-photos/mennella-2.jpg"], menu: "https://www.mennella1969.it/pages/gelateria-mennella" },
+    { name: "La Sfogliatella Mary", country: "Italy", city: "Naples", category: "desserts",
+      rating: 4,
+      unesco: "Historic Centre of Naples",
+      coords: [40.838585, 14.248488],
+      address: "Galleria Umberto I 66 (Via Toledo entrance), 80132 Napoli",
+      writeup: "A tiny takeaway counter at the Via Toledo entrance of the Galleria Umberto I, with a sign proudly reading 'Unica Sede' (no other branches). It turns out an enormous number of sfogliatelle, served warm from the case: the flaky, shell-shaped riccia or the softer shortcrust frolla, both filled with ricotta and semolina scented with citrus. The queue is fast and chaotic, and there's nowhere to sit, so take your parcel out to Piazza Trieste e Trento or Plebiscito.",
+      focus: "Sfogliatelle",
+      highlights: ["Sfogliatella riccia", "Sfogliatella frolla", "Babà"],
+      photos: ["map-photos/sfogliatella-mary-1.jpg", "map-photos/sfogliatella-mary-2.jpg"] },
+    { name: "Chalet Ciro (Napoli Centrale)", country: "Italy", city: "Naples", category: "dessert-cafes",
+      rating: 4.5,
+      coords: [40.852201, 14.272767],
+      address: "Napoli Centrale train station, by platform 23, Piazza Garibaldi, 80142 Napoli",
+      writeup: "The train-station outpost of Chalet Ciro, the pastry institution founded on the Mergellina seafront in 1952 and still run by the same family. It's inside Napoli Centrale station on the concourse by platform 23, open daily from 5:30 a.m. to 11 p.m., which makes it the perfect last stop before a train. Grab a rum-soaked babà or a warm graffa with an espresso at the counter. The original chalet in Mergellina is worth a visit too if you're by the water.",
+      focus: "Babà & pastries",
+      highlights: ["Babà", "Graffa (sugared fried doughnut)", "Espresso at the counter"],
+      photos: ["map-photos/chalet-ciro-1.jpg", "map-photos/chalet-ciro-2.jpg"], menu: "https://www.chaletciro1952.com/sedi/stazione-centrale/" },
+    { name: "Gran Caffè Gambrinus", country: "Italy", city: "Naples", category: "cafes",
+      rating: 5,
+      unesco: "Historic Centre of Naples",
+      coords: [40.836722, 14.248510],
+      address: "Via Chiaia 1 / Piazza Trieste e Trento, 80132 Napoli",
+      writeup: "Naples' grand café, open since 1860 beside Piazza del Plebiscito, with Liberty-style rooms decorated by the city's leading painters in the 1890s. Matilde Serao, D'Annunzio and Oscar Wilde all passed through. Do it the Neapolitan way: an espresso standing at the bar with a sfogliatella or babà from the pastry counter. Look for the caffè sospeso basket by the bar, where you can pay forward a coffee for a stranger.",
+      focus: "Historic café",
+      highlights: ["Espresso at the bar", "Sfogliatella", "Babà"],
+      photos: ["map-photos/gambrinus-1.jpg", "map-photos/gambrinus-2.jpg"], menu: "https://menu.grancaffegambrinus.com/en/" },
+    { name: "Ra'mien", country: "Austria", city: "Vienna", category: "meals",
+      rating: 5,
+      coords: [48.200187, 16.361500],
+      address: "Gumpendorfer Straße 9, 1060 Wien",
+      writeup: "A Gumpendorfer Straße fixture that Falter was already calling, back in 2005, the mother of a whole wave of Viennese pan-Asian restaurants copied many times since. The open show kitchen is the draw: watch the noodle cook pull La Mien by hand, then get them in a big, deeply flavored noodle soup. The menu wanders from Chinese and Japanese to Thai, with gyoza, bulgogi and curries, and portions are generous for the price. There's a cocktail bar downstairs that turns into a late lounge on weekends. Closed Mondays; book ahead online for dinner.",
+      focus: "Hand-pulled noodles",
+      highlights: ["La Mien noodle soup (beef, duck or chicken)", "Gyoza", "Pad Thai"],
+      photos: ["map-photos/ramien-1.jpg", "map-photos/ramien-2.jpg"], menu: "https://www.ramien.at/abendkarte" },
+    { name: "Charlie P's Irish Pub", country: "Austria", city: "Vienna", category: "meals",
+      rating: 4.5,
+      unesco: "Historic Centre of Vienna",
+      coords: [48.216611, 16.359607],
+      address: "Währinger Straße 3, 1090 Wien",
+      writeup: "An Irish pub by Schottentor that has been pouring pints on Währinger Straße since 1997. The kitchen punches well above pub grub: burgers made from grass-fed, 28-day dry-aged Irish beef from Dublin butcher F.X. Buckley, ground fresh daily and served on brioche baked in-house. It's also one of Vienna's best places to watch football, rugby or the NFL, with big screens everywhere and a cellar bar that runs quizzes, karaoke and DJs. The kitchen opens in the late afternoon on weekdays and from lunchtime at weekends.",
+      focus: "Irish pub & burgers",
+      highlights: ["Irish All Star burger (dry-aged Irish beef)", "Fish 'n' chips", "A proper pint of Guinness"],
+      photos: ["map-photos/charlie-ps-1.jpg", "map-photos/charlie-ps-2.jpg"], menu: "https://www.charlieps.at/en/food" },
+    { name: "Figlmüller", country: "Austria", city: "Vienna", category: "meals",
+      rating: 5,
+      unesco: "Historic Centre of Vienna",
+      coords: [48.209421, 16.374843],
+      address: "Wollzeile 5, 1010 Wien",
+      writeup: "The original Figlmüller, a wine tavern tucked into a passage off Wollzeile by St. Stephen's Cathedral since 1905, now run by the family's fourth generation. The reason to come is the schnitzel: pork loin pounded wafer-thin until it overhangs the plate, breaded with crumbs from Kaisersemmel baked specially for the house. Pair it with the tangy potato salad and a glass of the family's own wine (this location doesn't serve beer). Book ahead, as tables go fast; the larger Bäckerstraße branch nearby is the easier bet for families.",
+      focus: "Wiener schnitzel",
+      highlights: ["The Figlmüller schnitzel, pounded plate-sized", "Viennese potato salad", "House Grüner Veltliner"],
+      photos: ["map-photos/figlmueller-1.jpg", "map-photos/figlmueller-2.jpg"], menu: "https://www.figlmueller.at/wollzeile/speisekarte/" },
+    { name: "Würstelstand Bitzinger", country: "Austria", city: "Vienna", category: "snacks",
+      rating: 5,
+      unesco: "Historic Centre of Vienna",
+      coords: [48.204081, 16.368474],
+      address: "Albertinaplatz 1, 1010 Wien",
+      writeup: "Vienna's most famous Würstelstand, a sleek steel kiosk on Albertinaplatz between the State Opera and the Albertina, run by Sepp Bitzinger since 1999. Order the Käsekrainer, the cheese-stuffed sausage that defines the genre, with mustard, a slice of bread and a pickle, or a Bosna if you want it spicy in a bun. It's open from early morning until 4 a.m., which makes it the classic post-opera or late-night stop; locals like to wash it down with a glass of sparkling wine. Falstaff has rated it the city's best sausage stand.",
+      focus: "Sausage stand",
+      highlights: ["Käsekrainer", "Bosna", "Burenwurst"],
+      photos: ["map-photos/bitzinger-1.jpg", "map-photos/bitzinger-2.jpg"], menu: "https://bitzinger.wien/en/wuerstelstand" },
+    { name: "Café Central", country: "Austria", city: "Vienna", category: "dessert-cafes",
+      rating: 4.5,
+      unesco: "Historic Centre of Vienna",
+      coords: [48.210367, 16.365387],
+      address: "Herrengasse 14 (Palais Ferstel), 1010 Wien",
+      writeup: "The grand old coffee house in the Palais Ferstel, open since 1876 and once the haunt of Freud, Schnitzler, Trotsky and the poet Peter Altenberg, who gave it as his home address (a life-size figure of him still sits by the door). The vaulted, columned hall is the attraction as much as the coffee; pick your cake from the in-house pâtisserie's case, where the house Café-Central-Torte is the one to try. Heads up: it closed for a full renovation in March 2026 and plans to reopen in winter 2026; in the meantime its cakes and coffee are served at the DECENTRAL pop-up at Freyung 3. When it's open, expect a queue outside.",
+      focus: "Grand coffee house",
+      highlights: ["Café-Central-Torte", "Apfelstrudel", "A Melange under the vaulted ceilings"],
+      photos: ["map-photos/cafe-central-1.jpg", "map-photos/cafe-central-2.jpg"], menu: "https://cafecentral.wien/" },
+    { name: "Le Bol", country: "Austria", city: "Vienna", category: "dessert-cafes",
+      rating: 4,
+      unesco: "Historic Centre of Vienna",
+      coords: [48.206497, 16.370619],
+      address: "Neuer Markt 14, 1010 Wien",
+      writeup: "A small French café-bistro on Neuer Markt, a few minutes from the Opera and Kärntner Straße, serving all-day French breakfast, tartines, quiches, salads and house-made pastries. Come for a croque monsieur or the warm goat's-cheese salad at lunch, then pick something from the pastry case, like the tarte au citron, an éclair or the house Gâteau Le Bol. In good weather the pavement terrace is one of the nicest spots in the inner city. Reservations are only taken in person, and it's cash only.",
+      focus: "French café & pâtisserie",
+      highlights: ["Salade Monsieur Seguin (warm goat's cheese, figs, pear)", "Croque monsieur", "Gâteau Le Bol and the pastry case"],
+      photos: ["map-photos/le-bol-1.jpg", "map-photos/le-bol-2.jpg"], menu: "https://www.lebol.at/" },
 ];
 
 // World-map country highlights + flag fills (flagcdn codes)
@@ -1348,9 +1538,13 @@ function makeIcon(cats) {
 }
 
 function starHTML(rating) {
-    const r = Math.max(3, Math.min(5, rating || 3));
-    const dim = 5 - r;
-    return '★'.repeat(r) + (dim ? `<span class="dim">${'★'.repeat(dim)}</span>` : '');
+    const r = Math.max(3, Math.min(5, Math.round((rating || 3) * 2) / 2));
+    const full = Math.floor(r);
+    const half = r - full >= 0.5 ? 1 : 0;
+    const dim = 5 - full - half;
+    return '★'.repeat(full)
+        + (half ? '<span class="star-half">★</span>' : '')
+        + (dim ? `<span class="dim">${'★'.repeat(dim)}</span>` : '');
 }
 
 // Show only the first ~third of the write-up, with a red "read more" toggle
@@ -1390,6 +1584,7 @@ function popupHTML(r) {
             <div class="popup-name">${r.name}</div>
             <div class="popup-stars" aria-label="${Math.max(3, Math.min(5, r.rating || 3))} out of 5 stars">${starHTML(r.rating)}</div>
             ${r.focus ? `<div class="popup-focus">${r.focus}</div>` : ''}
+            ${r.unesco ? `<div class="popup-unesco" title="Inside the UNESCO World Heritage Site: ${r.unesco}">UNESCO World Heritage area</div>` : ''}
             ${r.address ? `<div class="popup-address">${r.address}</div>` : ''}
             ${Array.isArray(r.highlights) && r.highlights.length ? `<div class="popup-highlights"><span class="hl-label">Highlights</span><ul>${r.highlights.map(h => `<li>${h}</li>`).join('')}</ul></div>` : ''}
             ${writeupHTML(r.writeup)}
@@ -1512,6 +1707,147 @@ document.getElementById('menu-btn').addEventListener('click', () => {
 // Safety reveal in case GeoJSON fails
 setTimeout(() => document.body.classList.add('markers-ready'), 4000);
 
+
+// =====================================================================
+//  PHOTO CREDITS — one entry per photo file used in the popups.
+//  Add a line here whenever a photo is added to a spot.
+// =====================================================================
+const PHOTO_CREDITS = [
+    { file: "da-michele.jpg", credit: "Husky, CC BY 4.0", source: "https://commons.wikimedia.org/" },
+    { file: "map-photos/da-michele-pizza.jpg", credit: "Leandro's World Tour, CC BY 2.0", source: "https://www.flickr.com/" },
+    { file: "map-photos/la-renella-pizza.jpg", credit: "daryl_mitchell, CC BY-SA 2.0", source: "https://www.flickr.com/" },
+    { file: "map-photos/la-renella-oven.jpg", credit: "daryl_mitchell, CC BY-SA 2.0", source: "https://www.flickr.com/" },
+    { file: "map-photos/da-fortunata-pasta.jpg", credit: "juanfratic, CC BY-NC-SA 2.0", source: "https://www.flickr.com/" },
+    { file: "map-photos/da-fortunata-strozza.jpg", credit: "juanfratic, CC BY-NC-SA 2.0", source: "https://www.flickr.com/" },
+    { file: "map-photos/sorbillo-augusto-1.jpg", credit: "Scatti di Gusto", source: "https://www.scattidigusto.it/roma-gino-sorbillo-lievito-madre-menu-prezzi" },
+    { file: "map-photos/sorbillo-augusto-2.jpg", credit: "Scatti di Gusto", source: "https://www.scattidigusto.it/roma-gino-sorbillo-lievito-madre-menu-prezzi" },
+    { file: "map-photos/sorbillo-prati-1.jpg", credit: "Gino Sorbillo (official site)", source: "https://www.sorbillo.it/gino-sorbillo-roma/" },
+    { file: "map-photos/sorbillo-prati-2.jpg", credit: "Gino Sorbillo (official site)", source: "https://www.sorbillo.it/gino-sorbillo-roma/" },
+    { file: "map-photos/elementare-trastevere-1.jpg", credit: "Dissapore", source: "https://www.dissapore.com/pizzerie/l-elementare-pizzeria-a-roma-recensione/" },
+    { file: "map-photos/elementare-trastevere-2.jpg", credit: "Dissapore", source: "https://www.dissapore.com/pizzerie/l-elementare-pizzeria-a-roma-recensione/" },
+    { file: "map-photos/elementare-testaccio-1.jpg", credit: "Giulio Di Gregorio / Reporter Gourmet", source: "https://reportergourmet.com/en/news/7158-l-elementare-4-restaurants-in-4-years-and-one-of-the-best-loved-pizzas-in-rome-mirko-rizzo-s-breakthrough" },
+    { file: "map-photos/elementare-testaccio-2.jpg", credit: "Giulio Di Gregorio / Reporter Gourmet", source: "https://reportergourmet.com/en/news/7158-l-elementare-4-restaurants-in-4-years-and-one-of-the-best-loved-pizzas-in-rome-mirko-rizzo-s-breakthrough" },
+    { file: "map-photos/felice-testaccio-1.jpg", credit: "Felice a Testaccio (official site)", source: "https://feliceatestaccio.com/en/menu/" },
+    { file: "map-photos/felice-testaccio-2.jpg", credit: "Felice a Testaccio (official site)", source: "https://feliceatestaccio.com/" },
+    { file: "map-photos/pastificio-guerra-1.jpg", credit: "@pastificio_guerra1918 via Secret Roma", source: "https://secretroma.com/en/cheap-pasta-factory-war-rome-center/" },
+    { file: "map-photos/pastificio-guerra-2.jpg", credit: "Mike Dec / Time Out Rome", source: "https://www.timeout.com/rome/restaurants/pastifcio-guerra" },
+    { file: "map-photos/orso-80-1.jpg", credit: "L'Orso 80 (official site)", source: "https://www.orso80.it/" },
+    { file: "map-photos/orso-80-2.jpg", credit: "L'Orso 80 (official site)", source: "https://www.orso80.it/" },
+    { file: "map-photos/aqla-1.jpg", credit: "Zero", source: "https://zero.eu/luoghi/287480-aqla,roma/" },
+    { file: "map-photos/aqla-2.jpg", credit: "DoctorWine", source: "https://www.doctorwine.wine/gourmet-en/where-to-eat/aqla-middle-eastern-street-food-in-rome/?lang=en" },
+    { file: "map-photos/la-baotique-1.jpg", credit: "Puntarella Rossa", source: "https://www.puntarellarossa.it/2024/01/02/nuove-aperture-a-roma-gennaio-2024-il-bis-di-dolcemascolo-fase-e-taco-libre/" },
+    { file: "map-photos/bar-sotto-il-mare-1.jpg", credit: "Il Bar Sotto il Mare (official site)", source: "https://ilbarsottoilmare.it/" },
+    { file: "map-photos/bar-sotto-il-mare-2.jpg", credit: "Il Bar Sotto il Mare (official site)", source: "https://ilbarsottoilmare.it/" },
+    { file: "map-photos/antico-vinaio-corso-1.jpg", credit: "All'Antico Vinaio (official site)", source: "https://www.allanticovinaio.com/roma-via-del-corso/" },
+    { file: "map-photos/antico-vinaio-corso-2.jpg", credit: "All'Antico Vinaio (official site)", source: "https://www.allanticovinaio.com/roma-via-del-corso/" },
+    { file: "map-photos/dagnino-1.jpg", credit: "Natalie Kennedy / An American in Rome", source: "https://anamericaninrome.com/2017/05/pasticceria-dagnino-sicilian-bakery-rome/" },
+    { file: "map-photos/dagnino-2.jpg", credit: "Natalie Kennedy / An American in Rome", source: "https://anamericaninrome.com/2017/05/pasticceria-dagnino-sicilian-bakery-rome/" },
+    { file: "map-photos/ciampini-1.jpg", credit: "Gianmaria De Luca, courtesy Ciampini, via National Geographic", source: "https://www.nationalgeographic.com/travel/article/where-to-find-the-best-gelato-in-rome" },
+    { file: "map-photos/ciampini-2.jpg", credit: "Arnaldo Vescovo via Turismo Roma", source: "https://www.turismoroma.it/en/places/caff%C3%A8-ciampini" },
+    { file: "map-photos/parenti-1.jpg", credit: "Gambero Rosso", source: "https://www.gamberorosso.it/notizie/pasticceria-parenti-vaticano-roma/" },
+    { file: "map-photos/parenti-2.jpg", credit: "Gambero Rosso", source: "https://www.gamberorosso.it/notizie/pasticceria-parenti-vaticano-roma/" },
+    { file: "map-photos/giolitti-1.jpg", credit: "Giolitti (official site)", source: "https://www.giolitti.it/en/" },
+    { file: "map-photos/giolitti-2.jpg", credit: "Chino (en.wikipedia) via Wikimedia Commons, public domain", source: "https://commons.wikimedia.org/wiki/File:GiolittiCafeRoma.jpg" },
+    { file: "map-photos/old-bridge-1.jpg", credit: "Gelateria Old Bridge (official site)", source: "https://gelateriaoldbridge.com/franchising/" },
+    { file: "map-photos/old-bridge-2.jpg", credit: "Gelateria Old Bridge (official site)", source: "https://gelateriaoldbridge.com/" },
+    { file: "map-photos/otaleg-trastevere-1.jpg", credit: "Natalie Kennedy / An American in Rome", source: "https://anamericaninrome.com/2018/07/otaleg-gelato-in-trastevere/" },
+    { file: "map-photos/otaleg-trastevere-2.jpg", credit: "Natalie Kennedy / An American in Rome", source: "https://anamericaninrome.com/2018/07/otaleg-gelato-in-trastevere/" },
+    { file: "map-photos/otaleg-monteverde-1.jpg", credit: "Gambero Rosso", source: "https://www.gamberorosso.it/notizie/attualita/siamo-stati-dal-nuovo-otaleg-a-roma-ecco-cosa-devi-assaggiare-per-forza/" },
+    { file: "map-photos/otaleg-monteverde-2.jpg", credit: "Gambero Rosso", source: "https://www.gamberorosso.it/notizie/attualita/siamo-stati-dal-nuovo-otaleg-a-roma-ecco-cosa-devi-assaggiare-per-forza/" },
+    { file: "map-photos/creperia-michelangelo-1.jpg", credit: "Visitor photo (photographer not named) via TripAligner", source: "https://tripaligner.com/countries/italy-15/destinations/roma-2121/places/creperia-michelangelo-3802871" },
+    { file: "map-photos/creperia-michelangelo-2.jpg", credit: "Visitor photo (photographer not named) via TripAligner", source: "https://tripaligner.com/countries/italy-15/destinations/roma-2121/places/creperia-michelangelo-3802871" },
+    { file: "map-photos/gatta-mangiona-1.jpg", credit: "La Gatta Mangiona (official site)", source: "https://lagattamangiona.com/" },
+    { file: "map-photos/gatta-mangiona-2.jpg", credit: "La Gatta Mangiona (official site)", source: "https://lagattamangiona.com/" },
+    { file: "map-photos/bao-bao-1.jpg", credit: "Bao Bao Dumpling (official site)", source: "https://www.dumplingbaobao.it/" },
+    { file: "map-photos/bao-bao-2.jpg", credit: "Bao Bao Dumpling (official site)", source: "https://www.dumplingbaobao.it/" },
+    { file: "map-photos/pho-1-1.jpg", credit: "Zero (zero.eu)", source: "https://zero.eu/luoghi/215619-pho1,roma/" },
+    { file: "map-photos/pho-1-2.jpg", credit: "Visitor photo (photographer not named) via TripAligner", source: "https://tripaligner.com/countries/italy-15/destinations/roma-2121/places/pho1-13114792" },
+    { file: "map-photos/sant-eustachio-1.jpg", credit: "LPLT via Wikimedia Commons, CC BY-SA 3.0", source: "https://commons.wikimedia.org/wiki/File:Caff%C3%A8_Sant%27Eustachio.JPG" },
+    { file: "map-photos/sant-eustachio-2.jpg", credit: "Jerry Michalski via Wikimedia Commons, CC BY-SA 2.0", source: "https://commons.wikimedia.org/wiki/File:Caff%C3%A8_Sant_Eustacchio.jpg" },
+    { file: "map-photos/tazza-doro-1.jpg", credit: "Blackcat via Wikimedia Commons, CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Roma_-_Cappuccini_e_cornetto_al_caff%C3%A8_Tazza_d%27Oro.jpg" },
+    { file: "map-photos/tazza-doro-2.jpg", credit: "lienyuan lee via Wikimedia Commons (Panoramio), CC BY 3.0", source: "https://commons.wikimedia.org/wiki/File:La_Casa_del_Caffe_Tazza_D%60oro_%E9%87%91%E6%9D%AF%E5%92%96%E5%95%A1%E9%A4%A8_-_panoramio.jpg" },
+    { file: "map-photos/caffe-vanni-1.jpg", credit: "Vanni (official site)", source: "https://www.vanni.it/il-caffe/" },
+    { file: "map-photos/caffe-vanni-2.jpg", credit: "Vanni (official site)", source: "https://www.vanni.it/il-caffe/" },
+    { file: "map-photos/caffe-trastevere-1.jpg", credit: "Google Maps visitor photo (photographer not named) via Spinach", source: "https://spinach.guide/venues/caffe-trastevere-83118/" },
+    { file: "map-photos/regoli-1.jpg", credit: "Scatti di Gusto", source: "https://www.scattidigusto.it/2010/11/17/un-marziano-a-roma9-le-regoli-del-dolce/" },
+    { file: "map-photos/regoli-2.jpg", credit: "Regoli Pasticceria, via Eating Europe", source: "https://www.eatingeurope.com/blog/maritozzi-rome/" },
+    { file: "map-photos/barberini-1.jpg", credit: "Pasticceria Barberini via Time Out Rome", source: "https://www.timeout.com/rome/restaurants/pasticceria-barberini" },
+    { file: "map-photos/barberini-2.jpg", credit: "Pasticceria Barberini (official site)", source: "https://www.pasticceriabarberini.it/" },
+    { file: "map-photos/castroni-cola-di-rienzo-1.jpg", credit: "Castroni Cola di Rienzo (official site)", source: "https://www.castronicoladirienzo.com/negozi/" },
+    { file: "map-photos/forno-prelibato-1.jpg", credit: "Zero (zero.eu) venue listing", source: "https://zero.eu/luoghi/164973-forno-prelibato,roma/" },
+    { file: "map-photos/forno-prelibato-2.jpg", credit: "Zero (zero.eu) venue listing", source: "https://zero.eu/luoghi/134065-prelibato,roma/" },
+    { file: "map-photos/roscioli-forno-1.jpg", credit: "Dissapore", source: "https://www.dissapore.com/locali/schede-locali/antico-forno-roscioli-roma/" },
+    { file: "map-photos/roscioli-forno-2.jpg", credit: "Gambero Rosso", source: "https://www.gamberorosso.it/notizie/ristoranti/riapre-lantico-forno-roscioli-di-roma-new-look-e-una-nuova-passione-per-il-girarrosto/" },
+    { file: "map-photos/cipriani-1.jpg", credit: "Wendy Holloway / Flavor of Italy", source: "https://flavorofitaly.com/when-in-rome/cipriani-biscottificio/" },
+    { file: "map-photos/cipriani-2.jpg", credit: "Wendy Holloway / Flavor of Italy", source: "https://flavorofitaly.com/when-in-rome/cipriani-biscottificio/" },
+    { file: "map-photos/linari-1.jpg", credit: "Pasticceria Linari (official site)", source: "https://pasticcerialinari.com/linari-foto-delivery/" },
+    { file: "map-photos/linari-2.jpg", credit: "Pasticceria Linari (official site)", source: "https://pasticcerialinari.com/chi-siamo/" },
+    { file: "map-photos/pizzarium-bonci-1.jpg", credit: "Time Out Rome", source: "https://www.timeout.com/rome/restaurants/bonci-pizzarium" },
+    { file: "map-photos/pizzarium-bonci-2.jpg", credit: "Dissapore", source: "https://www.dissapore.com/ristoranti/pizzarium-a-roma-recensione-come-oggi-la-pizza-in-teglia-piu-famosa-ditalia-e-oltre" },
+    { file: "map-photos/panificio-bonci-1.jpg", credit: "Scatti di Gusto", source: "https://www.scattidigusto.it/critica-vs-pubblico-cosa-sceglierete-al-panificio-bonci-ora-che-e-aperto" },
+    { file: "map-photos/ramien-1.jpg", credit: "ra'mien (official website)", source: "https://www.ramien.at/" },
+    { file: "map-photos/ramien-2.jpg", credit: "ra'mien (official website)", source: "https://www.ramien.at/" },
+    { file: "map-photos/charlie-ps-1.jpg", credit: "Charlie P's Irish Pub (official website)", source: "https://www.charlieps.at/en/" },
+    { file: "map-photos/charlie-ps-2.jpg", credit: "Charlie P's Irish Pub (official website)", source: "https://www.charlieps.at/en/" },
+    { file: "map-photos/figlmueller-1.jpg", credit: "Figlmüller (official website)", source: "https://www.figlmueller.at/" },
+    { file: "map-photos/figlmueller-2.jpg", credit: "Priwo, via Wikimedia Commons (public domain)", source: "https://commons.wikimedia.org/wiki/File:Haus-Wollzeile_5-Figlm%C3%BCller-01.jpg" },
+    { file: "map-photos/bitzinger-1.jpg", credit: "Bitzinger Wien (official website)", source: "https://bitzinger.wien/de" },
+    { file: "map-photos/bitzinger-2.jpg", credit: "Geolina163, via Wikimedia Commons (CC BY-SA 4.0)", source: "https://commons.wikimedia.org/wiki/File:W%C3%BCrstelstand_Bitzinger.jpg" },
+    { file: "map-photos/cafe-central-1.jpg", credit: "GFHund, via Wikimedia Commons (CC BY 4.0)", source: "https://commons.wikimedia.org/wiki/File:Cafe_Central_Wien_2015-i.JPG" },
+    { file: "map-photos/cafe-central-2.jpg", credit: "Jun Seita, via Wikimedia Commons (CC BY 2.0)", source: "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Central_Cake.jpg" },
+    { file: "map-photos/le-bol-1.jpg", credit: "Le Bol (via Falter Lokalführer, \"Foto: Le Bol\")", source: "https://www.falter.at/lokal/5220/le-bol" },
+    { file: "map-photos/le-bol-2.jpg", credit: "Le Bol (official website)", source: "https://www.lebol.at/" },
+    { file: "map-photos/brandi-1.jpg", credit: "Pizzeria Brandi (official website)", source: "https://pizzeriabrandi.com/pizzas/" },
+    { file: "map-photos/brandi-2.jpg", credit: "Alessandro57, CC BY-SA 4.0, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:TargaInvenzionePizzaMargheritaDaBrandi.jpg" },
+    { file: "map-photos/zia-esterina-1.jpg", credit: "Luciano Furia / Scatti di Gusto (Dec 2014)", source: "https://www.scattidigusto.it/pizza-fritta-sorbillo-apre-pizzeria-esterina/" },
+    { file: "map-photos/zia-esterina-2.jpg", credit: "Luciano Furia / Scatti di Gusto (Dec 2014)", source: "https://www.scattidigusto.it/pizza-fritta-sorbillo-apre-pizzeria-esterina/" },
+    { file: "map-photos/mennella-1.jpg", credit: "Scatti di Gusto (article by Francesco Bellofatto, 2016)", source: "https://www.scattidigusto.it/2016/05/06/ricetta-cono-gelato-mennella-biscotto-arrotolato/" },
+    { file: "map-photos/mennella-2.jpg", credit: "Scatti di Gusto (article by Francesco Bellofatto, 2016)", source: "https://www.scattidigusto.it/2016/05/06/ricetta-cono-gelato-mennella-biscotto-arrotolato/" },
+    { file: "map-photos/sfogliatella-mary-1.jpg", credit: "Nunzia Clemente / Dissapore", source: "https://www.dissapore.com/locali/la-sfogliatella-mary-a-napoli-recensione-la-pasticceria-di-galleria-umberto" },
+    { file: "map-photos/sfogliatella-mary-2.jpg", credit: "Nunzia Clemente / Dissapore", source: "https://www.dissapore.com/locali/la-sfogliatella-mary-a-napoli-recensione-la-pasticceria-di-galleria-umberto" },
+    { file: "map-photos/chalet-ciro-1.jpg", credit: "Chalet Ciro 1952 (official website)", source: "https://www.chaletciro1952.com/sedi/stazione-centrale/" },
+    { file: "map-photos/chalet-ciro-2.jpg", credit: "Chalet Ciro 1952 (official website)", source: "https://www.chaletciro1952.com/sedi/stazione-centrale/" },
+    { file: "map-photos/gambrinus-1.jpg", credit: "Gran Caffè Gambrinus (official website)", source: "https://grancaffegambrinus.com/caffetteria/" },
+    { file: "map-photos/gambrinus-2.jpg", credit: "Armando Mancini, CC BY-SA 2.0, via Wikimedia Commons", source: "https://commons.wikimedia.org/wiki/File:Napoli_-_Il_Bar_Gambrinus.jpg" },
+];
+
+(function buildCredits() {
+    const list = document.getElementById('credits-list');
+    const btn = document.getElementById('credits-btn');
+    const panel = document.getElementById('credits-panel');
+    if (!list || !btn || !panel) return;
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    // Group by spot, in the same order as the restaurant list
+    const rows = [];
+    restaurants.forEach(r => {
+        (r.photos || []).forEach(f => {
+            const c = PHOTO_CREDITS.find(x => x.file === f);
+            if (!c) return;
+            let row = rows.find(x => x.name === r.name);
+            if (!row) rows.push(row = { name: r.name, items: [] });
+            let item = row.items.find(i => i.credit === c.credit);
+            if (!item) row.items.push(item = { credit: c.credit, sources: [] });
+            if (!item.sources.includes(c.source)) item.sources.push(c.source);
+        });
+    });
+    const links = srcs => srcs.map((u, i) =>
+        `<a href="${esc(u)}" target="_blank" rel="noopener">source${srcs.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(', ');
+    list.innerHTML = rows.map(row =>
+        `<li><span class="cr-spot">${esc(row.name)}</span>` +
+        row.items.map(c => `${esc(c.credit)} · ${links(c.sources)}`).join('<br>') +
+        `</li>`).join('');
+    btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = panel.hidden;
+        panel.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+    });
+    // Keep clicks and scrolling inside the panel from moving the map
+    ['click', 'dblclick', 'mousedown', 'wheel', 'touchstart', 'pointerdown'].forEach(ev =>
+        panel.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+    ['dblclick', 'mousedown', 'touchstart', 'pointerdown'].forEach(ev =>
+        btn.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+})();
 </script>
 </body>
 </html>
