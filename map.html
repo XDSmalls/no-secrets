@@ -767,7 +767,7 @@
     <div class="info">
         <span class="eyebrow">Personal recommendations</span>
         <h1>The Map</h1>
-        <span class="blurb">The best joints I've eaten at across the globe.</span>
+        <span class="blurb">The best spots I've eaten at across the globe.</span>
     </div>
 </header>
 
@@ -789,7 +789,7 @@
                 <div class="key-rating">
                     <span class="key-rating-label">My rating</span>
                     <div class="key-stars">★★★<span class="dim">★★</span></div>
-                    <p class="key-rating-note">Out of five — three stars is the lowest I'll bother posting.</p>
+                    <p class="key-rating-note">Out of five — three and a half stars is the lowest I'll bother posting.</p>
                 </div>
                 <p class="key-unesco-note"><span class="key-unesco">UNESCO</span>Inside a UNESCO World Heritage Site (a protected historic centre).</p>
             </div>
@@ -821,7 +821,7 @@
 //    country   — top-level grouping in the sidebar
 //    city      — second-level grouping
 //    category  — "meals" | "snacks" | "desserts" (drives marker shape/color)
-//    rating    — your star rating, 3 to 5 (halves like 4.5 are fine)
+//    rating    — your star rating, 3.5 to 5 (halves like 4.5 are fine)
 //    unesco    — optional: name of the UNESCO World Heritage Site the spot sits in (shows a gold badge)
 //    coords    — [lat, lng]
 //    writeup   — your personal note
@@ -929,7 +929,7 @@ const restaurants = [
       menu: "https://www.orso80.it/" },
 
     { name: "Osteria da Fortunata", country: "Italy", city: "Rome", category: "meals",
-      rating: 3,
+      rating: 3.5,
       unesco: "Historic Centre of Rome",
       coords: [41.896126, 12.471648],
       address: "Via del Pellegrino 11, 00186 Roma",
@@ -967,7 +967,7 @@ const restaurants = [
       photos: ["map-photos/bar-sotto-il-mare-1.jpg", "map-photos/bar-sotto-il-mare-2.jpg"], menu: "https://ilbarsottoilmare.it/" },
 
     { name: "All'Antico Vinaio (Via del Corso)", country: "Italy", city: "Rome", category: "meals",
-      rating: 3,
+      rating: 3.5,
       unesco: "Historic Centre of Rome",
       coords: [41.906, 12.4783],
       address: "Via del Corso 510, 00186 Roma",
@@ -1015,7 +1015,7 @@ const restaurants = [
       photos: ["map-photos/giolitti-1.jpg", "map-photos/giolitti-2.jpg"], menu: "https://www.giolitti.it/en/" },
 
     { name: "Old Bridge", country: "Italy", city: "Rome", category: "desserts",
-      rating: 3,
+      rating: 3.5,
       coords: [41.9075, 12.457],
       address: "Viale dei Bastioni di Michelangelo 5, 00192 Roma",
       writeup: "A beloved artisanal gelateria running since 1987 right by the Vatican walls, a couple of minutes from St. Peter's Square. Known for generous scoops at honest prices and house-made gelato using whole Italian milk and no artificial colors. The line moves quickly. Grab a cone after the Vatican Museums.",
@@ -1052,7 +1052,7 @@ const restaurants = [
       photos: ["map-photos/creperia-michelangelo-1.jpg", "map-photos/creperia-michelangelo-2.jpg"], menu: "https://www.instagram.com/creperiamichelangelo/" },
 
     { name: "La Gatta Mangiona", country: "Italy", city: "Rome", category: "meals",
-      rating: 3,
+      rating: 3.5,
       coords: [41.88287, 12.44856],
       address: "Via Federico Ozanam 30-32, 00152 Roma",
       writeup: "Opened in 1999 by Giancarlo Casa, La Gatta Mangiona is widely credited as one of the pizzerias that pushed Roman pizza toward higher-quality dough and ingredients, and it remains a Monteverde institution decades on. The kitchen turns out leavened, wood-fired Neapolitan-leaning rounds alongside excellent fried starters like supplì and ascolive, plus a serious craft-beer list. Go for a classic margherita to judge the dough, then branch into one of the seasonal specials. Book ahead, especially on weekends, as the dining room fills quickly with locals.",
@@ -1167,7 +1167,7 @@ const restaurants = [
       photos: ["map-photos/roscioli-forno-1.jpg", "map-photos/roscioli-forno-2.jpg"], menu: "https://www.anticofornoroscioli.it/en/" },
 
     { name: "Panificio Beti", country: "Italy", city: "Rome", category: "snacks",
-      rating: 3,
+      rating: 3.5,
       coords: [41.88694, 12.45608],
       address: "Via del Vascello 46, 00152 Roma",
       writeup: "Panificio Beti is a long-running family bakery in Monteverde Vecchio, a few hundred meters from the Gianicolo, passed down through generations and prized by neighbors for its breads. Beyond loaves, it turns out special pizzas, pizza bianca and homemade sweets, and the counter is known for good cured meats to fill a panino. Pick up a fresh pizza bianca stuffed with mortadella for a classic Roman snack. It's a genuine neighborhood bottega, open mornings and late afternoons and closed Sundays.",
@@ -1673,7 +1673,7 @@ function makeIcon(cats) {
 }
 
 function starHTML(rating) {
-    const r = Math.max(3, Math.min(5, Math.round((rating || 3) * 2) / 2));
+    const r = Math.max(3.5, Math.min(5, Math.round((rating || 3.5) * 2) / 2));
     const full = Math.floor(r);
     const half = r - full >= 0.5 ? 1 : 0;
     const dim = 5 - full - half;
@@ -1717,7 +1717,7 @@ function popupHTML(r) {
             <span class="popup-city">${r.city}, ${r.country}</span>
             <span class="popup-cat">${catLabel}</span>
             <div class="popup-name">${r.name}</div>
-            <div class="popup-stars" aria-label="${Math.max(3, Math.min(5, r.rating || 3))} out of 5 stars">${starHTML(r.rating)}</div>
+            <div class="popup-stars" aria-label="${Math.max(3.5, Math.min(5, r.rating || 3.5))} out of 5 stars">${starHTML(r.rating)}</div>
             ${r.focus ? `<div class="popup-focus">${r.focus}</div>` : ''}
             ${r.unesco ? `<div class="popup-unesco" title="Inside the UNESCO World Heritage Site: ${r.unesco}">UNESCO World Heritage area</div>` : ''}
             ${r.address ? `<div class="popup-address">${r.address}</div>` : ''}
